@@ -1,0 +1,26 @@
+# Reusable GitHub Actions Workflow Template
+# This is an illustrative excerpt for a Go project.
+# Adapt `run` commands and SonarQube parameters to your language/setup.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-analyse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run tests with coverage
+        run: go test ./... -coverprofile=coverage.out
+
+      - name: SonarQube analysis
+        uses: sonarsource/sonarqube-scan-action@v3
+        with:
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.go.coverage.reportPaths=coverage.out
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
